@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodLink | Blood Bank Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">✚</div>
+        <div><strong>BloodLink</strong><span>MANAGEMENT SYSTEM</span></div>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-page="donors"><span>♙</span> Donors</button>
+        <button class="nav-item" data-page="donations"><span>♡</span> Donations</button>
+        <button class="nav-item" data-page="stock"><span>▤</span> Blood stock</button>
+        <button class="nav-item" data-page="hospitals"><span>⌂</span> Hospitals</button>
+        <button class="nav-item" data-page="requests"><span>▣</span> Blood requests</button>
+        <button class="nav-item" data-page="issue"><span>↗</span> Issue blood</button>
+        <button class="nav-item" data-page="analytics"><span>◒</span> Analytics</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">?</div><strong>Need help?</strong><p>Connect this interface to your project API using the setup guide.</p></div>
+        <div class="profile"><div class="avatar">BB</div><div><strong>Blood Bank Admin</strong><span>Administrator</span></div><span class="profile-dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageCrumb">Dashboard</strong></div>
+        <div class="top-actions"><span class="system-status"><i></i> System overview</span><div class="top-avatar">BB</div></div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading"><div><div class="eyebrow">OVERVIEW</div><h1>Good day, Admin <span class="wave">✦</span></h1><p>Here’s what’s happening across your blood bank today.</p></div><div class="date-chip" id="todayDate"></div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Total donors</span><span class="stat-icon red">♙</span></div><div class="stat-value" id="totalDonors">—</div><div class="stat-foot">Registered donors</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Available units</span><span class="stat-icon green">♡</span></div><div class="stat-value" id="availableUnits">—</div><div class="stat-foot">Ready for issue</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Hospital requests</span><span class="stat-icon blue">▣</span></div><div class="stat-value" id="totalRequests">—</div><div class="stat-foot">Total requests received</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Pending requests</span><span class="stat-icon amber">◷</span></div><div class="stat-value" id="pendingRequests">—</div><div class="stat-foot">Awaiting fulfilment</div></article>
+          </div>
+          <div class="content-grid">
+            <article class="panel stock-panel"><div class="panel-heading"><div><h2>Blood stock overview</h2><p>Available units by blood group</p></div><button class="text-link" data-goto="stock">View stock →</button></div><div class="blood-grid" id="dashboardBloodGrid"><div class="empty-state">Loading blood stock…</div></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Blood group distribution</h2><p>Current available inventory</p></div></div><div class="chart-holder"><canvas id="dashboardChart"></canvas></div></article>
+          </div>
+          <div class="content-grid lower-grid">
+            <article class="panel"><div class="panel-heading"><div><h2>Recent donations</h2><p>Latest donor activity</p></div><button class="text-link" data-goto="donations">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Donation ID</th><th>Donor</th><th>Date</th><th>Quantity</th></tr></thead><tbody id="recentDonations"><tr><td colspan="4" class="muted-cell">Loading donations…</td></tr></tbody></table></div></article>
+            <article class="panel alerts-panel"><div class="panel-heading"><div><h2>Attention needed</h2><p>Inventory alerts</p></div><span class="alert-count" id="alertCount">0</span></div><div id="dashboardAlerts"><div class="empty-state">Checking alerts…</div></div></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-donors">
+          <div class="page-heading"><div><div class="eyebrow">PEOPLE</div><h1>Donor management</h1><p>Manage donor records and find eligible donors.</p></div><button class="primary-btn" id="openDonorForm">＋ Add donor</button></div>
+          <article class="panel">
+            <div class="toolbar"><div class="search-box">⌕ <input id="donorSearch" placeholder="Search name, phone or city"></div><select id="donorBloodFilter"><option value="">All blood groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Donor</th><th>Blood group</th><th>Phone</th><th>City</th><th>Age</th><th>Email</th></tr></thead><tbody id="donorsTable"><tr><td colspan="6" class="muted-cell">Loading donors…</td></tr></tbody></table></div>
+          </article>
+          <div class="panel form-panel hidden" id="donorFormPanel"><div class="panel-heading"><div><h2>Register a donor</h2><p>Enter the donor's details below.</p></div><button class="icon-btn" data-close="donorFormPanel">×</button></div>
+            <form id="donorForm" class="form-grid">
+              <label>Full name<input name="name" required placeholder="e.g. Asha Rao"></label><label>Age<input name="age" type="number" min="18" max="65" required placeholder="Age"></label>
+              <label>Gender<select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></label><label>Blood group<select name="blood_group" required><option value="">Select group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+              <label>Phone<input name="phone" required placeholder="Phone number"></label><label>Email<input name="email" type="email" placeholder="Email address"></label><label>City<input name="city" required placeholder="City"></label><label>Address<input name="address" placeholder="Address"></label>
+              <div class="form-actions"><button type="button" class="secondary-btn" data-close="donorFormPanel">Cancel</button><button class="primary-btn">Save donor</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="page-donations">
+          <div class="page-heading"><div><div class="eyebrow">COLLECTION</div><h1>Donation management</h1><p>Record donations and review donation history.</p></div><button class="primary-btn" id="openDonationForm">＋ Record donation</button></div>
+          <div class="panel form-panel hidden" id="donationFormPanel"><div class="panel-heading"><div><h2>Record a donation</h2><p>Enter collection details.</p></div><button class="icon-btn" data-close="donationFormPanel">×</button></div>
+            <form id="donationForm" class="form-grid"><label>Donor ID<input name="donor_id" type="number" required placeholder="Donor ID"></label><label>Donation camp ID<input name="camp_id" type="number" placeholder="Optional"></label><label>Staff ID<input name="staff_id" type="number" required placeholder="Staff ID"></label><label>Donation date<input name="donation_date" type="date" required></label><label>Quantity (ml)<input name="quantity_ml" type="number" min="1" required value="450"></label><div class="form-actions"><button type="button" class="secondary-btn" data-close="donationFormPanel">Cancel</button><button class="primary-btn">Save donation</button></div></form>
+          </div>
+          <article class="panel"><div class="panel-heading"><div><h2>Donation history</h2><p>Recorded blood donations</p></div></div><div class="table-wrap"><table><thead><tr><th>Donation ID</th><th>Donor ID</th><th>Date</th><th>Quantity</th><th>Camp ID</th><th>Staff ID</th></tr></thead><tbody id="donationsTable"><tr><td colspan="6" class="muted-cell">Loading donations…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="page-stock">
+          <div class="page-heading"><div><div class="eyebrow">INVENTORY</div><h1>Blood stock</h1><p>Monitor available units and expiry status.</p></div><button class="secondary-btn" id="refreshStock">↻ Refresh stock</button></div>
+          <div class="blood-grid stock-blood-grid" id="stockBloodGrid"></div>
+          <article class="panel"><div class="panel-heading"><div><h2>Blood unit inventory</h2><p>Unit details and current status</p></div><div class="toolbar compact"><select id="stockStatusFilter"><option value="">All statuses</option><option>Available</option><option>Issued</option><option>Expired</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Unit ID</th><th>Donation ID</th><th>Collection date</th><th>Expiry date</th><th>Status</th></tr></thead><tbody id="stockTable"><tr><td colspan="5" class="muted-cell">Loading stock…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="page-hospitals">
+          <div class="page-heading"><div><div class="eyebrow">PARTNERS</div><h1>Hospital directory</h1><p>Manage hospitals that request blood units.</p></div><button class="primary-btn" id="openHospitalForm">＋ Add hospital</button></div>
+          <div class="panel form-panel hidden" id="hospitalFormPanel"><div class="panel-heading"><div><h2>Add hospital</h2><p>Register a hospital in the directory.</p></div><button class="icon-btn" data-close="hospitalFormPanel">×</button></div><form id="hospitalForm" class="form-grid"><label>Hospital name<input name="name" required placeholder="Hospital name"></label><label>City<input name="city" required placeholder="City"></label><label>Phone<input name="phone" required placeholder="Contact number"></label><div class="form-actions"><button type="button" class="secondary-btn" data-close="hospitalFormPanel">Cancel</button><button class="primary-btn">Save hospital</button></div></form></div>
+          <article class="panel"><div class="panel-heading"><div><h2>Registered hospitals</h2><p>Hospital contact directory</p></div></div><div class="table-wrap"><table><thead><tr><th>Hospital ID</th><th>Hospital name</th><th>City</th><th>Phone</th></tr></thead><tbody id="hospitalsTable"><tr><td colspan="4" class="muted-cell">Loading hospitals…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="page-requests">
+          <div class="page-heading"><div><div class="eyebrow">HOSPITAL SERVICES</div><h1>Blood requests</h1><p>Review and create hospital blood requests.</p></div><button class="primary-btn" id="openRequestForm">＋ New request</button></div>
+          <div class="panel form-panel hidden" id="requestFormPanel"><div class="panel-heading"><div><h2>Create blood request</h2><p>Submit a request on behalf of a hospital.</p></div><button class="icon-btn" data-close="requestFormPanel">×</button></div><form id="requestForm" class="form-grid"><label>Hospital ID<input name="hospital_id" type="number" required placeholder="Hospital ID"></label><label>Blood group<select name="blood_group" required><option value="">Select group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label><label>Units needed<input name="units_needed" type="number" min="1" required placeholder="Number of units"></label><label>Request date<input name="request_date" type="date" required></label><label>Urgency<select name="urgency" required><option>Normal</option><option>Emergency</option></select></label><div class="form-actions"><button type="button" class="secondary-btn" data-close="requestFormPanel">Cancel</button><button class="primary-btn">Submit request</button></div></form></div>
+          <article class="panel"><div class="panel-heading"><div><h2>Request register</h2><p>Hospital requests and fulfilment status</p></div></div><div class="table-wrap"><table><thead><tr><th>Request ID</th><th>Hospital ID</th><th>Blood group</th><th>Units</th><th>Urgency</th><th>Date</th><th>Status</th></tr></thead><tbody id="requestsTable"><tr><td colspan="7" class="muted-cell">Loading requests…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="page-issue">
+          <div class="page-heading"><div><div class="eyebrow">FULFILMENT</div><h1>Issue blood</h1><p>Allocate available blood units to hospital requests.</p></div></div>
+          <div class="notice"><strong>Before issuing:</strong> confirm the request and ensure the selected unit is available and not expired. The backend should validate compatibility and stock.</div>
+          <article class="panel"><div class="panel-heading"><div><h2>Issue a blood unit</h2><p>Enter the request, unit and staff details.</p></div></div><form id="issueForm" class="form-grid"><label>Request ID<input name="request_id" type="number" required placeholder="Request ID"></label><label>Blood unit ID<input name="unit_id" type="number" required placeholder="Available unit ID"></label><label>Staff ID<input name="staff_id" type="number" required placeholder="Staff ID"></label><label>Issue date<input name="issue_date" type="date" required></label><div class="form-actions"><button class="primary-btn">Issue selected unit</button></div></form></article>
+          <article class="panel"><div class="panel-heading"><div><h2>Available units</h2><p>Units that may be allocated</p></div><button class="text-link" data-goto="stock">View full inventory →</button></div><div class="table-wrap"><table><thead><tr><th>Unit ID</th><th>Donation ID</th><th>Blood group</th><th>Expiry date</th><th>Status</th></tr></thead><tbody id="availableUnitsTable"><tr><td colspan="5" class="muted-cell">Loading available units…</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="page" id="page-analytics">
+          <div class="page-heading"><div><div class="eyebrow">INSIGHTS</div><h1>Analytics</h1><p>Understand donation patterns and blood demand.</p></div><button class="secondary-btn" id="refreshAnalytics">↻ Refresh analytics</button></div>
+          <div class="stats-grid analytics-stats"><article class="stat-card"><div class="stat-top"><span>Total donations</span><span class="stat-icon red">♡</span></div><div class="stat-value" id="analyticsDonations">—</div><div class="stat-foot">Recorded donations</div></article><article class="stat-card"><div class="stat-top"><span>Units issued</span><span class="stat-icon blue">↗</span></div><div class="stat-value" id="analyticsIssued">—</div><div class="stat-foot">Issued to hospitals</div></article><article class="stat-card"><div class="stat-top"><span>Fulfilment rate</span><span class="stat-icon green">✓</span></div><div class="stat-value" id="fulfilmentRate">—</div><div class="stat-foot">Requests fulfilled</div></article></div>
+          <div class="content-grid"><article class="panel"><div class="panel-heading"><div><h2>Monthly donation trend</h2><p>Donations collected over time</p></div></div><div class="chart-holder tall"><canvas id="monthlyChart"></canvas></div></article><article class="panel"><div class="panel-heading"><div><h2>Most requested blood groups</h2><p>Demand by blood group</p></div></div><div class="chart-holder tall"><canvas id="demandChart"></canvas></div></article></div>
+        </section>
+      </div>
+      <footer class="footer">BloodLink <span>•</span> Blood Bank Management System <span class="footer-right">Frontend interface</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="js/config.js"></script><script src="js/app.js"></script>
+</body>
+</html>
